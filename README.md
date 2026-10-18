@@ -16,6 +16,7 @@ A curated collection of high-performance, polished [Windhawk](https://windhawk.n
 | [**Copy Queue - Per Disk**](#1-copy-queue---per-disk-intelligent-drive-aware) | `copy-queue-per-disk` | `explorer.exe` | Independent drives copy in parallel; conflicting disks queue sequentially | *Zero-contention I/O* |
 | [**Open Photos App instead of Gallery**](#2-open-photos-app-instead-of-gallery) | `explorer-gallery-photos-launcher` | `explorer.exe` | Redirects Explorer Gallery shortcut to Microsoft Photos or custom viewer | [demo.gif](#2-open-photos-app-instead-of-gallery) |
 | [**Taskbar Tray Spacing & 2 Rows Grid**](#3-taskbar-tray-icon-spacing--2-rows-grid) | `taskbar-win10-tray-spacing` | `explorer.exe` | Compact 2-row balanced tray grid, custom spacing, no scroll arrows | [demo_tray.png](#3-taskbar-tray-icon-spacing--2-rows-grid) |
+| [**Taskbar Bluetooth Tray Menu**](#4-taskbar-bluetooth-tray-menu) | `taskbar-bluetooth-tray-menu` | `explorer.exe` | One-click Bluetooth device flyout in tray with modern Segoe Fluent icon | *Quick Settings Flyout* |
 
 ---
 
@@ -98,12 +99,47 @@ This mod completely revamps system tray layout and spacing:
 
 ---
 
+## 4. Taskbar Bluetooth Tray Menu
+
+**Source Code:** [`taskbar-bluetooth-tray-menu.wh.cpp`](./taskbar-bluetooth-tray-menu.wh.cpp)  
+**Target:** `explorer.exe` (Windows Taskbar / System Tray)  
+**Authors:** Antigravity & Jakub ([@jakubix30](https://github.com/jakubix30))  
+
+### Overview & Problem Solved
+In Windows 11, the legacy system tray Bluetooth icon only opens outdated Win32 context menus or full Settings pages, while accessing your Bluetooth devices list (to quickly switch headphones or pair accessories) requires opening the Quick Settings cluster (`Win + A`) and navigating nested menus.
+
+**Taskbar Bluetooth Tray Menu** adds a dedicated, modern notification area icon:
+- **Instant Quick Settings Flyout (1-Click):** Clicking the tray icon opens the native Windows 11 Bluetooth devices flyout directly (with paired devices, battery levels, and connect/disconnect buttons).
+- **Real-Time Battery & Connected Devices Tooltip:** Hovering over the tray icon displays all currently connected Bluetooth devices along with their real-time battery percentage (e.g. `Bluetooth\n• Redmi Buds 6 Pro (70%)`).
+- **Context Menu Status Header:** Right-clicking displays connected devices and battery percentage (`🎧 Redmi Buds 6 Pro (🔋 70%)`) as an informational header at the top of the menu.
+- **Modern Device Container Mapping:** Accurately reads battery levels from modern TWS earbuds (Redmi Buds, Galaxy Buds, AirPods), wireless headphones, mice, and BLE peripherals by querying device container associations (`{104EA319-6EE2-4701-BD47-8DDBF425BBE5} 2`). Never displays broken `??` placeholders.
+- **Toggle Support:** Clicking the icon while the flyout is already open closes it.
+- **Modern Vector Icon (`Segoe Fluent Icons`):** Uses the exact same vector glyph (`\uE702`) as Windows 11 and the `separate-system-tray-icons` mod for seamless visual integration.
+- **Theme-Adaptive Coloring:** Automatically matches light or dark taskbar themes (white on dark taskbars, charcoal on light taskbars) and updates live when switching themes.
+- **Rich Context Menu (Right-Click):** Quick access to the native Bluetooth pairing wizard (`DevicePairingWizard.exe /bluetooth`), file transfer (`fsquirt.exe`), classic control panel options (`bthprops.cpl`), and modern Windows Settings.
+- **Taskbar Restart Resilience:** Listens for `TaskbarCreated` messages to automatically recreate the tray icon if Explorer restarts.
+- **Non-Blocking Architecture:** Protocol calls and background battery scans run on detached worker threads to guarantee the shell UI never lags.
+
+### Mod Settings
+| Setting | Type | Default | Description |
+|---|---|---|---|
+| `targetCommand` | String | `ms-actioncenter:controlcenter/bluetooth` | Protocol or URI used to invoke the Bluetooth device flyout. |
+| `toggleFlyout` | Boolean | `true` | Clicking the icon while the flyout is open closes it. |
+| `showBatteryInTooltip` | Boolean | `true` | Displays connected device names and battery percentages in the tray tooltip on hover. |
+| `showDevicesInMenu` | Boolean | `true` | Displays connected devices and battery percentage as status headers at the top of the right-click menu. |
+| `batteryRefreshInterval` | Integer | `15` | How often (in seconds) to query connected devices and battery percentages in the background. |
+| `doubleClickAction` | String | `settings` | Action on double-click (`settings`, `flyout`, or `none`). |
+| `iconStyle` | String | `fluent` | Icon style: `fluent` (Segoe Fluent Icons \uE702), `native_badge` (fsquirt.exe), or `custom`. |
+| `customIconPath` | String | `""` | Optional path to custom `.ico` file or icon resource (e.g. `shell32.dll,0`). |
+
+---
+
 ## How to Install in Windhawk
 
 ### Method 1: Local Mod Import (Quickest)
 1. Open **[Windhawk](https://windhawk.net/)**.
 2. Click the three dots menu `...` in the upper-right corner and select **Create Local Mod**.
-3. Open the `.wh.cpp` file for the mod you want to install from this repository (e.g. [`copy-queue-per-disk.wh.cpp`](./copy-queue-per-disk.wh.cpp)).
+3. Open the `.wh.cpp` file for the mod you want to install from this repository (e.g. [`taskbar-bluetooth-tray-menu.wh.cpp`](./taskbar-bluetooth-tray-menu.wh.cpp)).
 4. Copy the entire file contents and replace the default template code in Windhawk's editor.
 5. Click **Compile and save**.
 6. The mod compiles and starts running immediately!
@@ -120,6 +156,7 @@ This mod completely revamps system tray layout and spacing:
 | **Copy Queue - Per Disk** | ✅ Full | ✅ Full | ✅ Full | `x86-64` |
 | **Open Photos App instead of Gallery** | N/A *(no Gallery)* | ✅ Full | ✅ Full *(solves ribbon crash)* | `x86-64` |
 | **Taskbar Tray Spacing & 2 Rows Grid** | ✅ Full | ⚠️ Requires EP | ✅ Full *(Win10 Taskbar mode)* | `x86-64` |
+| **Taskbar Bluetooth Tray Menu** | ✅ Full | ✅ Full | ✅ Full | `x86-64` |
 
 ---
 
